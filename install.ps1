@@ -4,7 +4,7 @@
 #  1. copia chrome\userChrome.css nella cartella chrome del profilo;
 #  2. attiva userChrome.css (user.js);
 #  3. imposta vista a schede, disposizione verticale, solo nomi senza indirizzo,
-#     e per le cartelle nuove: messaggi con la stella in cima, raggruppati.
+#     e per le cartelle nuove: messaggi con la stella in cima.
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $tb = Join-Path $env:APPDATA "Thunderbird"
@@ -39,7 +39,7 @@ $nuove = @(
   'user_pref("mail.addressDisplayFormat", 2);',
   'user_pref("mailnews.default_sort_type", 26);',
   'user_pref("mailnews.default_sort_order", 1);',
-  'user_pref("mailnews.default_view_flags", 4);'
+  'user_pref("mailnews.default_view_flags", 0);'
 )
 Add-Content $prefs $nuove
 
