@@ -631,23 +631,6 @@ menupopup, panel { --panel-border-radius: 10px !important; }
   background-color: transparent !important;
 }
 
-/* --- 7.7 Intestazioni di gruppo ("Oggi", "Ieri", "Settimana scorsa"...) ----
-   Attive con Ordina per > Raggruppa per ordinamento. Sono l'unico modo di
-   dare respiro fra gruppi: qui diventano etichette piccole e spente. */
-#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] .subject {
-  color: var(--nm-muted) !important;
-  font-size: .82rem !important;
-  font-weight: 600 !important;
-  letter-spacing: .06em !important;
-  text-transform: uppercase !important;
-}
-#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] .sort-header-details,
-#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] .sort-header-details > span {
-  color: var(--nm-muted) !important;
-  font-size: .82rem !important;
-  font-weight: 400 !important;
-}
-
 /* --- Stella a sinistra nelle schede --------
    La stella va all'inizio della riga dell'oggetto, in una colonnina sua:
    mittente e oggetto si spostano di 22px così il testo resta allineato. */
@@ -677,40 +660,6 @@ menupopup, panel { --panel-border-radius: 10px !important; }
    Non tocca: blocco stella a sinistra, #refreshCalendar, splitter, font.
    Selettori verificati su threadCard.css / threadPane.css / thread-card.mjs.
    ========================================================================== */
-
-/* --- 1. BUG: intestazioni di gruppo disallineate --------------------------
-   Il blocco "stella a sinistra" da' 22px di rientro a OGNI
-   .thread-card-subject-container, quindi anche al titolo del gruppo
-   ("SPECIALE"), mentre la riga sotto ("2 messaggi non letti di 16") resta a
-   filo del bordo. Qui titolo e conteggio vanno sulla stessa verticale del
-   testo dei messaggi. 34px e' misurato sullo screenshot: ritoccare di 1-2px
-   se serve. */
-#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] .thread-card-subject-container,
-#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] .sort-header-details {
-  padding-inline-start: 34px !important;
-}
-
-/* --- 2. Filo sottile sopra ogni gruppo ------------------------------------
-   L'altezza delle righe non si puo' cambiare: il respiro fra "Speciale" e
-   "Non speciale" si ottiene con una linea appena visibile sopra
-   l'intestazione (non sulla prima, che sta gia' sotto la barra). */
-#threadTree[rows="thread-card"] [is="tree-view-table-body"] > .card-layout[data-properties~="dummy"]:not(:first-child) {
-  box-shadow: inset 0 1px 0 #232936 !important;
-}
-
-/* --- 3. Intestazione di gruppo: non deve sembrare un messaggio selezionato -
-   Al clic prendeva il fondo indaco pieno delle schede. Resta un velo leggero
-   e il titolo si schiarisce soltanto. */
-#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"].selected .card-container,
-#threadTree[rows="thread-card"]:focus-within .card-layout[data-properties~="dummy"].selected .card-container {
-  background-color: var(--nm-hover) !important;
-}
-#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"].selected .subject {
-  color: var(--nm-text-2) !important;
-}
-#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] button.twisty {
-  color: var(--nm-muted) !important;
-}
 
 /* --- 4. Etichette (il cartellino verde a destra) --------------------------
    E' l'unico colore saturo rimasto nell'elenco: si smorza, torna pieno su
@@ -789,3 +738,118 @@ menupopup, panel { --panel-border-radius: 10px !important; }
   color: var(--nm-accent-soft) !important;
 }
 
+/* ==========================================================================
+   NOTTURNO - Intestazioni di gruppo ("Speciale", "Non speciale", "Oggi"...)
+   SOSTITUISCE in userChrome.css:
+     - la sezione 7.7 "Intestazioni di gruppo"            (regole .subject e
+       .sort-header-details dei [data-properties~="dummy"]);
+     - i punti 1, 2 e 3 del blocco "aggiunte v6"          (rientro 34px, filo
+       sopra il gruppo, intestazione selezionata).
+   Va messo DOPO il blocco "Stella a sinistra" (ne annulla i 22px di rientro
+   solo per le intestazioni). Non tocca stella, splitter, font-family.
+   Selettori presi da threadCard.css ("Sort Headers") e thread-card.mjs:
+   .card-layout[data-properties~="dummy"], .card-container,
+   .thread-card-dynamic-row, .thread-card-subject-container, .subject,
+   .sort-header-details (+ > span = numero dei non letti), button.twisty.
+   ========================================================================== */
+
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] {
+  /* 14px = colonna della stella (12px della colonnina "letto/non letto", che
+     nelle intestazioni e' nascosta, + 2px di margine dell'icona).
+     Ritoccare di 1-2px se il titolo non cade a filo della stella. */
+  --nm-group-indent: 14px;
+}
+
+/* --- 1. Niente riquadro grigio, in nessuno stato --------------------------
+   Il riquadro dello screenshot era nostro: 7.1 ("hover -> --nm-hover" sul
+   .card-container) e v6 punto 3 (".selected -> --nm-hover"). Un'etichetta
+   non e' una scheda: lo stato si legge dal colore del testo (punto 4). */
+#threadTree[rows="thread-card"] [is="tree-view-table-body"] > .card-layout[data-properties~="dummy"],
+#threadTree[rows="thread-card"] [is="tree-view-table-body"] > .card-layout[data-properties~="dummy"]:is(:hover, :focus, :focus-within, .current, .selected) {
+  --tree-card-background: transparent !important;
+  --tree-card-border: transparent !important;
+  --inset-inline-start: 0 !important;   /* TB sposta il contenuto di -6px su hover: qui resta fermo */
+  background-color: transparent !important;
+}
+#threadTree[rows="thread-card"] [is="tree-view-table-body"] > .card-layout[data-properties~="dummy"] .card-container,
+#threadTree[rows="thread-card"] [is="tree-view-table-body"] > .card-layout[data-properties~="dummy"]:is(:hover, :focus, :focus-within, .current, .selected) .card-container,
+#threadTree[rows="thread-card"]:focus-within [is="tree-view-table-body"] > .card-layout[data-properties~="dummy"]:is(.current, .selected) .card-container {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* --- 2. Filo sottile sopra ogni gruppo (non sul primo) -------------------- */
+#threadTree[rows="thread-card"] [is="tree-view-table-body"] > .card-layout[data-properties~="dummy"]:not(:first-child),
+#threadTree[rows="thread-card"] [is="tree-view-table-body"] > .card-layout[data-properties~="dummy"]:not(:first-child):is(:hover, .selected) {
+  box-shadow: inset 0 1px 0 #232936 !important;
+}
+
+/* --- 3. Una riga sola: TITOLO  conteggio ...................... [freccia] --
+   TB mette titolo e conteggio su due righe ("subject subject" / "sort
+   button"). Qui stanno sulla stessa linea di base, appoggiati in basso:
+   l'aria resta sopra (stacco dal gruppo precedente) e l'etichetta sta
+   attaccata ai suoi messaggi. L'altezza della riga non cambia. */
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] .card-container {
+  align-items: end !important;
+  padding-block-end: 7px !important;
+}
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] .card-container .thread-card-dynamic-row {
+  grid-template:
+    "subject sort button" max-content
+    / auto 1fr auto !important;
+  column-gap: 10px !important;
+  align-items: baseline !important;
+  line-height: 1.3 !important;
+}
+/* Rientro: il titolo esce verso sinistra fino alla colonna della stella,
+   cosi' sta un livello "sopra" mittente e oggetto (che partono 22px dopo). */
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] .thread-card-subject-container {
+  padding-inline-start: var(--nm-group-indent) !important;
+  min-inline-size: 0 !important;
+}
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] .sort-header-details {
+  padding-inline-start: 0 !important;
+  min-inline-size: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* --- 4. Tipografia --------------------------------------------------------
+   Stessa famiglia del resto (niente secondo carattere): cambia il "registro".
+   Titolo: piccolo, maiuscolo, spaziato, 700, un gradino piu' chiaro del
+   grigio spento -> si riconosce come etichetta anche senza riquadro.
+   Conteggio: minuscolo, peso normale, spento, cifre tabellari. */
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] .subject {
+  color: var(--nm-text-2) !important;
+  font-size: .74rem !important;
+  font-weight: 700 !important;
+  letter-spacing: .09em !important;
+  text-transform: uppercase !important;
+}
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] .sort-header-details {
+  color: var(--nm-muted) !important;
+  font-size: .78rem !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+/* Il numero dei non letti ("2 messaggi non letti di 16") e' l'unico dato
+   utile: prende l'accento, senza grassetto pieno (TB lo mette a 700). */
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] .sort-header-details > span {
+  color: var(--nm-accent-soft) !important;
+  font-size: inherit !important;
+  font-weight: 600 !important;
+}
+
+/* Stati: nessun fondo, si schiarisce solo il titolo. */
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"]:is(:hover, .selected) .subject {
+  color: var(--nm-text) !important;
+}
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] button.twisty {
+  color: var(--nm-muted) !important;
+}
+#threadTree[rows="thread-card"]:focus-within .card-layout[data-properties~="dummy"].selected button.twisty {
+  color: var(--nm-accent-soft) !important;
+}
