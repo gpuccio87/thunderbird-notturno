@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Notturno - userChrome.css (v3, deriva da Notte Moderna v2)
+   Notturno - userChrome.css (v4: schede dell'elenco messaggi senza rumore)
    Completa il tema per le parti che un tema .xpi non tocca.
    Obiettivi: una sola tinta d'accento (indaco), meno colori "gratuiti",
    gerarchia fatta di luminosita' e peso e non di tinte, posta e calendario
@@ -448,7 +448,7 @@
   font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif !important;
 }
 #threadTree .datecol-column, #threadTree .receivedcol-column,
-#threadTree .sizecol-column, .thread-card-last-row .date,
+#threadTree .sizecol-column, #threadTree .card-layout .date,
 #folderTree .unread-count, #folderTree .total-count,
 .calendar-time-bar-label, .minimonth-day, .minimonth-week {
   font-variant-numeric: tabular-nums !important;
@@ -476,25 +476,6 @@
 #calSidebar { background-color: var(--nm-bg-alt) !important; margin-inline-end: 2px !important; }
 #calendarDisplayBox { background-color: var(--nm-bg) !important; margin-inline-start: 2px !important; }
 
-/* --- Vista a schede dell'elenco messaggi --------------------------------- */
-#threadTree [is="tree-view-table-body"] > .card-layout {
-  border-bottom: 1px solid var(--nm-line) !important;
-}
-#threadTree [is="tree-view-table-body"] > .card-layout:not(.selected):hover {
-  background-color: var(--nm-hover) !important;
-}
-#threadTree [is="tree-view-table-body"] > .card-layout.selected {
-  background-color: var(--nm-sel) !important;
-  box-shadow: inset 3px 0 0 var(--nm-accent) !important;
-}
-#threadTree:focus-within [is="tree-view-table-body"] > .card-layout.selected {
-  background-color: var(--nm-sel-focus) !important;
-}
-#threadTree .card-layout .sender { font-weight: 600 !important; }
-#threadTree .card-layout:not([data-properties~="unread"]) .sender { font-weight: 500 !important; color: var(--nm-text-2) !important; }
-#threadTree .card-layout .thread-card-last-row,
-#threadTree .card-layout .date { color: var(--nm-muted) !important; }
-
 /* --- Dettagli: transizioni morbide, barre di scorrimento sottili ---------- */
 :root { scrollbar-width: thin; }
 #threadTree tr, #folderTree li > .container, #calendar-list > li,
@@ -507,19 +488,270 @@ button.button-primary, .button.button-primary {
 }
 menupopup, panel { --panel-border-radius: 10px !important; }
 
-/* Schede dei messaggi: angoli arrotondati, bordo appena visibile */
-#threadTree .card-layout .card-container {
-  border-radius: 10px !important;
-  border: 1px solid var(--nm-line) !important;
-  background-color: var(--nm-raised) !important;
-  margin-inline: 6px !important;
+
+/* ==========================================================================
+   7. ELENCO MESSAGGI IN VISTA A SCHEDE - "meno rumore" (v4)
+   Sostituisce le due vecchie sezioni sulle schede.
+   Tutti i selettori vengono dal codice di Thunderbird (threadCard.css,
+   thread-card.mjs): .card-layout, .card-container, .account-indicator,
+   .sender, .subject, .date, .read-status, .button-star, .tree-button-more,
+   .attachment-icon, .state, button.twisty, .sort-header-details.
+
+   Principio: la scheda non e' piu' un riquadro. E' una riga a due livelli
+   (mittente sopra, oggetto sotto) su fondo piatto; il riquadro compare solo
+   al passaggio del mouse e sulla selezione. La gerarchia e' fatta di
+   luminosita' e peso, con un solo colore: l'accento per i non letti.
+
+   Non fattibile da CSS (vedi LEGGIMI / impostazioni):
+   - l'indirizzo <email> accanto al nome sta nello stesso nodo di testo del
+     nome (.sender.textContent): si toglie con mail.addressDisplayFormat = 2;
+   - lo spazio fra gruppi di schede: l'altezza delle righe la calcola
+     Thunderbird. Il respiro si ottiene con "Raggruppa per ordinamento"
+     (le intestazioni di gruppo sono stilate qui sotto) e con la densita'.
+   ========================================================================== */
+
+/* --- 7.1 Via il riquadro: riga piatta, niente bordo, niente separatore ---- */
+#threadTree[rows="thread-card"] [is="tree-view-table-body"] > .card-layout,
+#threadTree[rows="thread-card"] [is="tree-view-table-body"] > .card-layout.selected,
+#threadTree[rows="thread-card"] [is="tree-view-table-body"] > .card-layout:hover:not(.selected) {
+  /* annulla le regole della sezione 1 pensate per la vista a tabella */
+  background-color: transparent !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
 }
-#threadTree .card-layout:hover .card-container { background-color: var(--nm-hover) !important; }
-#threadTree .card-layout.selected .card-container {
+#threadTree[rows="thread-card"] .card-layout .card-container {
+  background-color: transparent !important;
+  border-color: transparent !important;   /* il bordo resta, invisibile: la geometria non cambia */
+  box-shadow: none !important;
+  border-radius: 8px !important;
+}
+
+/* Il riquadro compare solo quando serve: hover e selezione */
+#threadTree[rows="thread-card"] .card-layout:hover:not(.selected) .card-container {
+  background-color: var(--nm-hover) !important;
+}
+#threadTree[rows="thread-card"] .card-layout.selected .card-container {
+  background-color: var(--nm-sel) !important;
+}
+#threadTree[rows="thread-card"]:focus-within .card-layout.selected .card-container {
   background-color: var(--nm-sel-focus) !important;
-  border-color: var(--nm-accent) !important;
 }
-#threadTree [is="tree-view-table-body"] > .card-layout,
-#threadTree [is="tree-view-table-body"] > .card-layout.selected {
-  border-bottom: none !important; box-shadow: none !important; background-color: transparent !important;
+
+/* --- 7.2 Barretta dell'account: nascosta ----------------------------------
+   Compare solo nelle cartelle unificate e, finche' gli account non hanno un
+   colore proprio, e' la stessa barretta chiara su ogni riga: non dice nulla.
+   (Nascondendola si perde anche il suo suggerimento col nome dell'account.)
+   ALTERNATIVA: se si assegnano colori diversi agli account (Impostazioni
+   account > colore), sostituire la regola con:
+     ... .account-indicator { opacity: .5 !important; }                     */
+#threadTree[rows="thread-card"] .card-layout .account-indicator {
+  display: none !important;
+}
+
+/* --- 7.3 Gerarchia del testo: letti spenti, non letti pieni ---------------
+   Letto:     mittente secondario (peso 400), oggetto terziario.
+   Non letto: mittente bianco semigrassetto, oggetto chiaro a peso normale.
+   L'oggetto non e' mai in grassetto: il "muro" di grassetto bianco era la
+   prima fonte di rumore. */
+#threadTree[rows="thread-card"] .card-layout .sender {
+  color: var(--nm-text-2) !important;
+  font-weight: 400 !important;
+}
+#threadTree[rows="thread-card"] .card-layout .subject {
+  color: var(--nm-muted) !important;
+  font-weight: 400 !important;
+}
+#threadTree[rows="thread-card"] .card-layout[data-properties~="unread"] .sender {
+  color: #F2F4F8 !important;
+  font-weight: 600 !important;
+}
+#threadTree[rows="thread-card"] .card-layout[data-properties~="unread"] .subject {
+  color: var(--nm-text) !important;
+  font-weight: 400 !important;
+}
+/* Messaggio "nuovo" (appena arrivato): niente oggetto colorato */
+#threadTree[rows="thread-card"] .card-layout[data-properties~="new"] {
+  --new-subject-color: var(--nm-text) !important;
+}
+
+/* Data: piccola, spenta, cifre incolonnate */
+#threadTree[rows="thread-card"] .card-layout .date {
+  color: var(--nm-muted) !important;
+  font-size: .88rem !important;
+  opacity: 1 !important;
+}
+
+/* Selezione: mittente bianco, il resto un gradino sotto (la regola della
+   sezione 1 rendeva tutto bianco pieno) */
+#threadTree[rows="thread-card"] .card-layout.selected .sender  { color: #FFFFFF !important; }
+#threadTree[rows="thread-card"] .card-layout.selected .subject { color: #D3D8E6 !important; }
+#threadTree[rows="thread-card"] .card-layout.selected .date    { color: var(--nm-text-2) !important; }
+
+/* --- 7.4 Pallino dei non letti: accento, non verde ------------------------
+   Nelle schede il pallino usa --read-status-fill/-stroke (non le variabili
+   --thread-pane-unread-* impostate in :root, che valgono per la tabella). */
+#threadTree[rows="thread-card"] .card-layout[data-properties~="unread"] {
+  --read-status-fill: var(--nm-accent) !important;
+  --read-status-stroke: var(--nm-accent) !important;
+}
+/* stesso trattamento per il pallino verde sul pulsante della conversazione */
+#threadTree[rows="thread-card"] .card-layout[data-properties~="hasUnread"] button.twisty::before {
+  fill: var(--nm-accent) !important;
+  stroke: var(--nm-accent) !important;
+}
+#threadTree[rows="thread-card"] .card-layout[data-properties~="hasUnread"] :is(.replies-icon, .thread-replies) {
+  color: var(--nm-accent-soft) !important;
+}
+
+/* --- 7.5 Icone di servizio: spente o nascoste finche' non servono ---------
+   Menu "..." : invisibile, compare su hover/selezione.
+   Stella:     invisibile se non attiva (regola gia' in sezione 1), ambra se attiva.
+   Allegato:   resta, ma spento.
+   Risposto/inoltrato: grigio, non viola/blu/arancio. */
+#threadTree[rows="thread-card"] .card-layout .tree-button-more {
+  opacity: 0 !important;
+}
+#threadTree[rows="thread-card"] .card-layout:is(:hover, .selected, :focus-within) .tree-button-more {
+  opacity: .6 !important;
+}
+#threadTree[rows="thread-card"] .card-layout .tree-button-more:hover {
+  opacity: 1 !important;
+}
+#threadTree[rows="thread-card"] .card-layout:not([data-properties~="flagged"]) .button-star {
+  opacity: 0 !important;
+}
+#threadTree[rows="thread-card"] .card-layout:not([data-properties~="flagged"]):hover .button-star {
+  opacity: .55 !important;
+}
+#threadTree[rows="thread-card"] .card-layout .attachment-icon {
+  opacity: .5 !important;
+}
+#threadTree[rows="thread-card"] .card-layout .state {
+  fill: var(--nm-muted) !important;
+  stroke: var(--nm-muted) !important;
+  opacity: .8 !important;
+}
+
+/* --- 7.6 Risposte di una conversazione aperta: niente fascia piu' scura --- */
+#threadTree[rows="thread-card"] .card-layout[data-properties~="thread-children"] {
+  background-color: transparent !important;
+}
+
+/* --- 7.7 Intestazioni di gruppo ("Oggi", "Ieri", "Settimana scorsa"...) ----
+   Attive con Ordina per > Raggruppa per ordinamento. Sono l'unico modo di
+   dare respiro fra gruppi: qui diventano etichette piccole e spente. */
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] .subject {
+  color: var(--nm-muted) !important;
+  font-size: .82rem !important;
+  font-weight: 600 !important;
+  letter-spacing: .06em !important;
+  text-transform: uppercase !important;
+}
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] .sort-header-details,
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] .sort-header-details > span {
+  color: var(--nm-muted) !important;
+  font-size: .82rem !important;
+  font-weight: 400 !important;
+}
+
+/* --- Stella a sinistra nelle schede --------
+   La stella va all'inizio della riga dell'oggetto, in una colonnina sua:
+   mittente e oggetto si spostano di 22px così il testo resta allineato. */
+#threadTree .card-layout .thread-card-dynamic-row { position: relative !important; }
+#threadTree .card-layout .thread-card-icon-info { position: static !important; }
+#threadTree .card-layout .thread-card-subject-container,
+#threadTree .card-layout .thread-card-row .sender {
+  padding-inline-start: 22px !important;
+}
+#threadTree .card-layout .button-star {
+  position: absolute !important;
+  inset-inline-start: 0 !important;
+  inset-block-start: 1px !important;
+  margin: 0 !important;
+  z-index: 2 !important;
+}
+#threadTree tr.card-layout:not([data-properties~="flagged"]) .button-star {
+  opacity: 0 !important;
+}
+#threadTree tr.card-layout:not([data-properties~="flagged"]):hover .button-star {
+  opacity: .55 !important;
+}
+
+/* ==========================================================================
+   NOTTURNO - aggiunte v6 (rifinitura finale)
+   Da incollare IN FONDO a userChrome.css, dopo il blocco "Stella a sinistra".
+   Non tocca: blocco stella a sinistra, #refreshCalendar, splitter, font.
+   Selettori verificati su threadCard.css / threadPane.css / thread-card.mjs.
+   ========================================================================== */
+
+/* --- 1. BUG: intestazioni di gruppo disallineate --------------------------
+   Il blocco "stella a sinistra" da' 22px di rientro a OGNI
+   .thread-card-subject-container, quindi anche al titolo del gruppo
+   ("SPECIALE"), mentre la riga sotto ("2 messaggi non letti di 16") resta a
+   filo del bordo. Qui titolo e conteggio vanno sulla stessa verticale del
+   testo dei messaggi. 34px e' misurato sullo screenshot: ritoccare di 1-2px
+   se serve. */
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] .thread-card-subject-container,
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] .sort-header-details {
+  padding-inline-start: 34px !important;
+}
+
+/* --- 2. Filo sottile sopra ogni gruppo ------------------------------------
+   L'altezza delle righe non si puo' cambiare: il respiro fra "Speciale" e
+   "Non speciale" si ottiene con una linea appena visibile sopra
+   l'intestazione (non sulla prima, che sta gia' sotto la barra). */
+#threadTree[rows="thread-card"] [is="tree-view-table-body"] > .card-layout[data-properties~="dummy"]:not(:first-child) {
+  box-shadow: inset 0 1px 0 #232936 !important;
+}
+
+/* --- 3. Intestazione di gruppo: non deve sembrare un messaggio selezionato -
+   Al clic prendeva il fondo indaco pieno delle schede. Resta un velo leggero
+   e il titolo si schiarisce soltanto. */
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"].selected .card-container,
+#threadTree[rows="thread-card"]:focus-within .card-layout[data-properties~="dummy"].selected .card-container {
+  background-color: var(--nm-hover) !important;
+}
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"].selected .subject {
+  color: var(--nm-text-2) !important;
+}
+#threadTree[rows="thread-card"] .card-layout[data-properties~="dummy"] button.twisty {
+  color: var(--nm-muted) !important;
+}
+
+/* --- 4. Etichette (il cartellino verde a destra) --------------------------
+   E' l'unico colore saturo rimasto nell'elenco: si smorza, torna pieno su
+   hover e selezione. <thread-card-tags> e' l'elemento usato da
+   thread-card.mjs. */
+#threadTree[rows="thread-card"] .card-layout thread-card-tags {
+  opacity: .7 !important;
+  filter: saturate(.6) !important;
+  transition: opacity .14s ease, filter .14s ease !important;
+}
+#threadTree[rows="thread-card"] .card-layout:is(:hover, .selected) thread-card-tags {
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+/* --- 5. Barra "Posta in arrivo - 25 messaggi" -----------------------------
+   Stesso fondo dell'elenco, linea sotto quasi invisibile, titolo a 600
+   (700 era l'unico grassetto pieno rimasto), conteggio spento. */
+#threadPane .list-header-bar {
+  background-color: var(--nm-bg) !important;
+  border-block-end-color: var(--nm-line) !important;
+}
+#threadPane .list-header-title {
+  color: var(--nm-text) !important;
+  font-weight: 600 !important;
+}
+#threadPane .thread-pane-count-info {
+  color: var(--nm-muted) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* --- 6. Data dei non letti: un gradino piu' chiara ------------------------
+   Cosi' la colonna di destra ripete la gerarchia della colonna di sinistra
+   senza usare il grassetto. */
+#threadTree[rows="thread-card"] .card-layout[data-properties~="unread"]:not(.selected) .date {
+  color: var(--nm-text-2) !important;
+  font-weight: 400 !important;
 }
