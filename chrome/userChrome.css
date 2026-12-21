@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Notturno - userChrome.css (v6: schede pulite, stella a sinistra, ritocchi finali)
+   Notturno - userChrome.css (v8: riga sottile tra le mail)
    Completa il tema per le parti che un tema .xpi non tocca.
    Obiettivi: una sola tinta d'accento (indaco), meno colori "gratuiti",
    gerarchia fatta di luminosita' e peso e non di tinte, posta e calendario
@@ -852,4 +852,27 @@ menupopup, panel { --panel-border-radius: 10px !important; }
 }
 #threadTree[rows="thread-card"]:focus-within .card-layout[data-properties~="dummy"].selected button.twisty {
   color: var(--nm-accent-soft) !important;
+}
+
+/* --- Riga sottile tra una mail e l'altra (v8) -------------------------------
+   Come in Gmail ogni mail ha un confine netto. La linea parte dal testo (non
+   sotto la stella), manca sull'ultima mail di ogni gruppo e sparisce su hover
+   e selezione, dove c'e' gia' il riquadro. */
+#threadTree[rows="thread-card"] .card-layout:not([data-properties~="dummy"]) .card-container {
+  position: relative !important;
+}
+#threadTree[rows="thread-card"] .card-layout:not([data-properties~="dummy"]) .card-container::after {
+  content: "" !important;
+  position: absolute !important;
+  inset-inline: 34px 12px !important;
+  inset-block-end: -1px !important;
+  block-size: 1px !important;
+  background-color: rgba(255, 255, 255, .07) !important;
+  pointer-events: none !important;
+}
+#threadTree[rows="thread-card"] .card-layout:is(:hover, .selected) .card-container::after,
+#threadTree[rows="thread-card"] .card-layout:has(+ .card-layout:is(:hover, .selected)) .card-container::after,
+#threadTree[rows="thread-card"] .card-layout:has(+ .card-layout[data-properties~="dummy"]) .card-container::after,
+#threadTree[rows="thread-card"] .card-layout:last-child .card-container::after {
+  display: none !important;
 }
