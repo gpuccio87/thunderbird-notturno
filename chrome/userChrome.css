@@ -1,0 +1,525 @@
+/* ==========================================================================
+   Notturno - userChrome.css (v3, deriva da Notte Moderna v2)
+   Completa il tema per le parti che un tema .xpi non tocca.
+   Obiettivi: una sola tinta d'accento (indaco), meno colori "gratuiti",
+   gerarchia fatta di luminosita' e peso e non di tinte, posta e calendario
+   con le stesse superfici.
+
+   Legenda dei commenti:
+     [SICURO]    selettore gia' usato nel file attuale o stabile da TB 115+
+     [DA VERIF.] selettore/variabile plausibile per TB 128 ma non verificato
+                 su questa installazione: se non fa effetto e' innocuo, basta
+                 controllarlo con gli Strumenti di sviluppo (Ctrl+Shift+I).
+   Nota: l'altezza delle righe dell'elenco messaggi NON si cambia da CSS
+   (la calcola Thunderbird): si regola da Visualizza > Densita'.
+   ========================================================================== */
+
+:root {
+  /* Superfici: tre livelli soltanto, dal piu' scuro al piu' chiaro */
+  --nm-frame:   #0E1116;   /* barra spazi, barra schede */
+  --nm-bg-alt:  #12161C;   /* pannelli laterali (cartelle, lato calendario) */
+  --nm-bg:      #151920;   /* contenuto (elenco messaggi, griglia calendario) */
+  --nm-raised:  #1A1F27;   /* elementi in rilievo (intestazione messaggio) */
+
+  /* Stati */
+  --nm-hover:     #1B202B;
+  --nm-sel:       #222A40;   /* selezione senza fuoco: piu' spenta di prima */
+  --nm-sel-focus: #2B3558;   /* selezione con fuoco: meno satura di #3B4A8F */
+
+  /* Testo: tre livelli */
+  --nm-text:   #E6E9EF;
+  --nm-text-2: #AEB6C4;   /* secondario: mittente letto, date */
+  --nm-muted:  #7D8696;   /* terziario: intestazioni colonna, icone */
+
+  /* Accento e linee */
+  --nm-accent:      #7C8CFF;
+  --nm-accent-soft: #A9B4FF;                 /* accento usato come testo */
+  --nm-accent-bg:   rgba(124, 140, 255, .14); /* accento usato come fondo */
+  --nm-line:        #1C212A;                 /* separatori quasi invisibili */
+  --nm-star:        #D9A85A;                 /* ambra spenta per le stelle */
+
+  /* Barre di scorrimento sottili e discrete */
+  scrollbar-color: #2A303C transparent;
+
+  /* --- Variabili native di Thunderbird [DA VERIF.] ---------------------
+     Stella, pallino "non letto" e icona spam dell'elenco messaggi. */
+  --thread-pane-flag-fill:    var(--nm-star) !important;
+  --thread-pane-flag-stroke:  var(--nm-star) !important;
+  --thread-pane-unread-fill:   var(--nm-accent) !important;  /* era verde */
+  --thread-pane-unread-stroke: var(--nm-accent) !important;
+
+  /* Icone delle cartelle: tutte dello stesso grigio-azzurro; resta colorata
+     solo la Posta in arrivo (accento) e lo spam (rosso spento). */
+  --folder-color-inbox:    var(--nm-accent-soft) !important;
+  --folder-color-draft:    var(--nm-muted) !important;
+  --folder-color-sent:     var(--nm-muted) !important;
+  --folder-color-archive:  var(--nm-muted) !important;
+  --folder-color-template: var(--nm-muted) !important;
+  --folder-color-trash:    var(--nm-muted) !important;
+  --folder-color-outbox:   var(--nm-muted) !important;
+  --folder-color-folder:   var(--nm-muted) !important;
+  --folder-color-folder-filter: var(--nm-muted) !important;
+  --folder-color-newsletter:    var(--nm-muted) !important;
+  --folder-color-spam:     #C98079 !important;
+
+  /* Calendario: stesse superfici della posta [DA VERIF.: nomi delle
+     variabili di calendar-views.css] */
+  --viewBackground:        var(--nm-bg) !important;
+  --viewColor:             var(--nm-text) !important;
+  --viewBorderColor:       var(--nm-line) !important;
+  --viewWeekendBackground: #171B23 !important;   /* appena percettibile */
+  --viewOffTimeBackground: #13171D !important;   /* fuori orario */
+  --viewTodayBackground:   rgba(124, 140, 255, .06) !important;
+  --viewTodayOffBackground: rgba(124, 140, 255, .04) !important;
+  --viewTodayColor:        var(--nm-text) !important;
+  --viewTodayLabelColor:   var(--nm-accent-soft) !important;  /* oggi era illeggibile */
+  --viewTodayLabelBackground: var(--nm-accent-bg) !important;
+  --viewTimeBoxColor:      var(--nm-muted) !important;
+  --viewMonthOtherBackground:    var(--nm-bg-alt) !important;
+  --viewMonthDayBoxLabelColor:   var(--nm-text-2) !important;
+  --viewDayBoxSelectedBackground: var(--nm-hover) !important;
+}
+
+
+/* ==========================================================================
+   1. ELENCO MESSAGGI
+   ========================================================================== */
+
+/* [SICURO] Fondo e testo di base */
+#threadPane, #threadTree, #threadTree table, #threadTree tbody,
+#messagePane, #accountCentral, #multiMessageView {
+  background-color: var(--nm-bg) !important;
+  color: var(--nm-text-2) !important;
+}
+
+/* [SICURO] Intestazioni colonna: stesso fondo dell'elenco, testo piccolo e
+   spento, una sola linea sotto. Prima erano una fascia piu' scura. */
+#threadTree thead th, #threadTree .tree-table-cell-container {
+  background-color: var(--nm-bg) !important;
+  color: var(--nm-muted) !important;
+  border-color: transparent !important;
+  font-size: .92em !important;
+  font-weight: 500 !important;
+}
+#threadTree thead { box-shadow: 0 1px 0 var(--nm-line) !important; }
+
+/* [SICURO] Righe: separatore quasi invisibile, hover leggero */
+#threadTree tbody tr { border-bottom: 1px solid var(--nm-line) !important; }
+#threadTree tbody tr:hover:not(.selected) { background-color: var(--nm-hover) !important; }
+
+/* Letti = testo secondario, peso normale.
+   Non letti = testo pieno e semigrassetto (600, non 700: meno "muro" di
+   grassetto quando i non letti sono tanti).
+   [DA VERIF.] In TB 128 lo stato sta in data-properties; ".unread" e'
+   lasciato per compatibilita' con il file attuale. */
+#threadTree tbody tr[data-properties~="unread"],
+#threadTree tbody tr.unread {
+  color: var(--nm-text) !important;
+  font-weight: 600 !important;
+}
+#threadTree tbody tr[data-properties~="unread"] .subject-line span,
+#threadTree tbody tr.unread .subject-line span { color: #F2F4F8; }
+
+/* Etichette: il colore resta SOLO sull'oggetto. Account, corrispondenti e
+   data tornano neutri, cosi' una riga etichettata non diventa una striscia
+   colorata larga tutto lo schermo.
+   [DA VERIF.] nomi delle classi di colonna (<id colonna>-column). Se non
+   corrispondono, la riga resta semplicemente tutta del colore dell'etichetta
+   come oggi: nessun danno. */
+#threadTree [is="tree-view-table-body"] > .table-layout:not(.selected) > td:not(.subjectcol-column) {
+  color: var(--nm-text-2) !important;
+}
+#threadTree [is="tree-view-table-body"] > .table-layout[data-properties~="unread"]:not(.selected) > td:not(.subjectcol-column) {
+  color: var(--nm-text) !important;
+}
+
+/* Colonne secondarie leggermente piu' piccole: l'occhio va sull'oggetto.
+   [DA VERIF.] */
+#threadTree td.datecol-column,
+#threadTree td.accountcol-column,
+#threadTree td.sizecol-column {
+  font-size: .94em !important;
+  font-variant-numeric: tabular-nums !important;  /* date incolonnate */
+}
+
+/* Stelle: quelle NON attive spariscono e ricompaiono al passaggio del mouse;
+   quelle attive sono ambra spenta (variabili in :root). Si elimina la
+   colonna di stelline vuote che oggi fa rumore su ogni riga.
+   [DA VERIF.] .button-flag / .button-star a seconda della versione */
+#threadTree tr:not([data-properties~="flagged"]) :is(.tree-view-row-flag img, .button-star) {
+  opacity: 0 !important;
+}
+#threadTree tr:not([data-properties~="flagged"]):hover :is(.tree-view-row-flag img, .button-star) {
+  opacity: .55 !important;
+}
+
+/* Icone di riga (allegato, spam, thread): spente finche' non servono.
+   [DA VERIF.] */
+#threadTree tbody tr:not(.selected) :is(.attachmentcol-column, .junkstatuscol-column, .threadcol-column) img {
+  opacity: .6 !important;
+}
+
+/* [SICURO] Selezione: indaco spento + barretta d'accento a sinistra.
+   Il testo diventa bianco anche sulle righe con etichetta. */
+#threadTree tbody tr.selected,
+#folderTree li.selected > .container {
+  background-color: var(--nm-sel) !important;
+  color: #FFFFFF !important;
+}
+#threadTree:focus-within tbody tr.selected,
+#folderTree:focus-within li.selected > .container {
+  background-color: var(--nm-sel-focus) !important;
+  color: #FFFFFF !important;
+}
+#threadTree tbody tr.selected * { color: #FFFFFF !important; }
+#threadTree tbody tr.selected { box-shadow: inset 3px 0 0 var(--nm-accent) !important; }
+/* via il bordo/contorno di fuoco attorno alla riga: basta il fondo */
+#threadTree tbody tr.selected, #threadTree tbody tr:focus-visible,
+#folderTree li.selected > .container, #folderTree li:focus-visible > .container {
+  outline: none !important;
+}
+
+
+/* ==========================================================================
+   2. PANNELLO CARTELLE
+   ========================================================================== */
+
+/* [SICURO] Fondo del pannello: un gradino sotto l'elenco messaggi */
+#folderPane, #folderTree, #folderPaneHeaderBar {
+  background-color: var(--nm-bg-alt) !important;
+}
+
+/* Righe arrotondate e staccate dal bordo: la selezione diventa una
+   "pillola" e non una fascia a tutta larghezza. [SICURO per .container] */
+#folderTree li > .container {
+  border-radius: 6px !important;
+  margin-inline: 6px !important;
+  color: var(--nm-text-2) !important;
+  border: none !important;
+}
+#folderTree li > .container:hover { background-color: var(--nm-hover) !important; }
+
+/* Cartelle con non letti: testo pieno e semigrassetto (non 700).
+   [DA VERIF.] classe .unread sul <li> */
+#folderTree li.unread > .container > .name,
+#folderTree li[data-unread] > .container > .name {
+  color: var(--nm-text) !important;
+  font-weight: 600 !important;
+}
+
+/* Icone: tutte dello stesso colore (vedi variabili --folder-color-* in
+   :root). Questa regola e' la cintura di sicurezza se le variabili non
+   bastano. [DA VERIF.] */
+#folderTree li:not([data-folder-type="inbox"], [data-folder-type="spam"], [data-folder-type="junk"]) > .container > .icon {
+  --icon-color: var(--nm-muted) !important;
+}
+
+/* Barretta colorata dell'account accanto al nome (azzurro acceso negli
+   screenshot): resta, ma attenuata. Il modo piu' pulito e' scegliere un
+   colore piu' tenue in Impostazioni account > colore; questa regola lo
+   smorza comunque. [DA VERIF.: nome della classe; presente solo nelle
+   versioni recenti] */
+#folderTree :is(.account-color, .folder-account-color) { opacity: .45 !important; }
+
+/* [SICURO] Contatori: non piu' pillole indaco piene su ogni riga (erano una
+   ventina di bollini uguali, compresi Cestino e Spam). Diventano numeri
+   in accento chiaro, allineati a destra; la pillola resta solo sulla
+   Posta in arrivo, l'unico conteggio che conta davvero. */
+#folderTree .unread-count, #folderTree .total-count {
+  background-color: transparent !important;
+  color: var(--nm-accent-soft) !important;
+  font-weight: 600 !important;
+  font-size: .9em !important;
+  font-variant-numeric: tabular-nums !important;
+  border-radius: 10px !important;
+  padding-inline: 6px !important;
+}
+#folderTree li[data-folder-type="inbox"] > .container > .unread-count {
+  background-color: var(--nm-accent-bg) !important;
+}
+/* Cestino e Spam: conteggio spento, non merita attenzione. [DA VERIF.] */
+#folderTree li:is([data-folder-type="trash"], [data-folder-type="spam"], [data-folder-type="junk"]) .unread-count,
+#folderTree .total-count {
+  color: var(--nm-muted) !important;
+  font-weight: 400 !important;
+}
+/* riga selezionata: numeri bianchi */
+#folderTree li.selected > .container > :is(.unread-count, .total-count) { color: #FFFFFF !important; }
+
+/* Pulsante "Nuovo messaggio": primario ma sobrio (fondo accento al 14%,
+   testo accento chiaro) e identico a "Nuovo evento" del calendario.
+   Qui si cambiano SOLO colori e raggio: posizione e misure restano quelle
+   del blocco di allineamento in fondo. [SICURO per gli id] */
+#folderPaneWriteMessage,
+#sidePanelNewEvent, #sidePanelNewTask {
+  background-color: var(--nm-accent-bg) !important;
+  color: var(--nm-accent-soft) !important;
+  border: 1px solid rgba(124, 140, 255, .28) !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+  -moz-context-properties: fill, stroke !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+#folderPaneWriteMessage:hover,
+#sidePanelNewEvent:hover, #sidePanelNewTask:hover {
+  background-color: rgba(124, 140, 255, .24) !important;
+  color: #FFFFFF !important;
+}
+
+
+/* ==========================================================================
+   3. LETTURA DEL MESSAGGIO (about:message)
+   ========================================================================== */
+
+/* Intestazione del messaggio: superficie in rilievo e una linea sotto,
+   come una scheda. Il corpo dell'email non si tocca (e' contenuto del
+   mittente). [DA VERIF.] */
+#messageHeader, .message-header-container {
+  background-color: var(--nm-raised) !important;
+  border-bottom: 1px solid var(--nm-line) !important;
+}
+
+/* Divisori fra i pannelli: 1px quasi invisibile invece della linea chiara.
+   [DA VERIF.] */
+/* Rimosso: lo splitter e' una fascia di alcuni px sovrapposta all'elenco e
+   colorandola copriva il bordo sinistro delle caselle di selezione. */
+
+
+/* ==========================================================================
+   4. BARRA SPAZI E SCHEDE
+   ========================================================================== */
+
+/* [SICURO] */
+#spacesToolbar { background-color: var(--nm-frame) !important; }
+#tabs-toolbar  { background-color: var(--nm-frame) !important; }
+
+/* Spazio attivo: quadratino in accento tenue invece del solo cambio di
+   icona, cosi' si capisce a colpo d'occhio se si e' in posta o calendario.
+   [DA VERIF.] classe .current */
+#spacesToolbar .spaces-toolbar-button {
+  border-radius: 8px !important;
+  color: var(--nm-muted) !important;
+}
+#spacesToolbar .spaces-toolbar-button:hover { background-color: var(--nm-hover) !important; }
+#spacesToolbar .spaces-toolbar-button.current {
+  background-color: var(--nm-accent-bg) !important;
+  color: var(--nm-accent-soft) !important;
+}
+
+
+/* ==========================================================================
+   5. CALENDARIO - coerenza con la posta
+   ========================================================================== */
+
+/* Pannello laterale: stessa superficie del pannello cartelle. [SICURO per
+   #calSidebar] */
+#calSidebar, #calendar-panel, #calendar-list-pane {
+  background-color: var(--nm-bg-alt) !important;
+}
+
+/* Griglia: stesso fondo dell'elenco messaggi (oggi e' un grigio neutro
+   diverso dal blu-grafite della posta). [DA VERIF.: oltre alle variabili
+   --view* in :root] */
+#calendar-view-box, #calendarViewBox, #view-box {
+  background-color: var(--nm-bg) !important;
+}
+
+/* Eventi: il colore del calendario non riempie piu' tutto il riquadro.
+   Diventa una barretta a sinistra + una velatura al 24% sul fondo scuro,
+   con testo chiaro. Vale per qualunque colore di calendario, quindi blu
+   elettrico, rosso pieno e azzurro pastello finiscono nella stessa
+   famiglia senza dover ricolorare i calendari uno a uno.
+   [DA VERIF.] .calendar-color-box e --item-backcolor sono i nomi usati
+   da calendar-views.css in TB 115-128. */
+.calendar-color-box {
+  background-color: color-mix(in srgb, var(--item-backcolor, #7C8CFF) 24%, var(--nm-bg)) !important;
+  color: var(--nm-text) !important;
+  border: none !important;
+  border-inline-start: 3px solid color-mix(in srgb, var(--item-backcolor, #7C8CFF) 80%, var(--nm-bg)) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+.calendar-color-box:hover {
+  background-color: color-mix(in srgb, var(--item-backcolor, #7C8CFF) 34%, var(--nm-bg)) !important;
+}
+/* riga secondaria dell'evento (luogo) piu' spenta. [DA VERIF.] */
+.calendar-color-box .location-desc, .calendar-color-box .event-location {
+  color: var(--nm-text-2) !important;
+  opacity: 1 !important;
+}
+
+/* Mini-mese: via la cornice grigia, stesso fondo del pannello; "oggi" e'
+   un cerchietto pieno in accento (oggi e' praticamente invisibile), il
+   giorno selezionato un contorno. [DA VERIF.] */
+#calMinimonth, calendar-minimonth {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.minimonth-day { border-radius: 50% !important; color: var(--nm-text-2) !important; }
+.minimonth-day[othermonth="true"] { color: #4A5160 !important; }
+.minimonth-day[selected="true"] {
+  background-color: transparent !important;
+  box-shadow: inset 0 0 0 1px var(--nm-accent) !important;
+  color: var(--nm-text) !important;
+}
+.minimonth-day[today="true"] {
+  background-color: var(--nm-accent) !important;
+  color: #0E1116 !important;
+  font-weight: 700 !important;
+}
+.minimonth-week { color: var(--nm-muted) !important; }  /* numeri settimana */
+
+/* Intestazione del giorno di oggi nella vista settimana: etichetta in
+   accento leggibile. [DA VERIF.] */
+.day-column-heading.day-column-today, .day-column-today .day-column-heading {
+  color: var(--nm-accent-soft) !important;
+  font-weight: 700 !important;
+}
+
+/* Elenco calendari: riga selezionata come le cartelle. [DA VERIF.] */
+#calendar-list > li {
+  border-radius: 6px !important;
+  color: var(--nm-text-2) !important;
+}
+#calendar-list > li:hover { background-color: var(--nm-hover) !important; }
+#calendar-list > li.selected {
+  background-color: var(--nm-sel) !important;
+  color: #FFFFFF !important;
+}
+
+/* Selettore Giorno/Settimana/Mese: scheda attiva in accento tenue come lo
+   spazio attivo. [DA VERIF.] */
+.calview-toggle-item[aria-selected="true"] {
+  background-color: var(--nm-accent-bg) !important;
+  color: var(--nm-accent-soft) !important;
+}
+
+
+/* ==========================================================================
+   6. ALLINEAMENTO PULSANTI DEL CALENDARIO - BLOCCO CONSERVATO TALE E QUALE
+   ========================================================================== */
+
+/* Calendario: "Sincronizza" e "Nuovo evento" nella stessa posizione e misura
+   di "Scarica messaggi" e "Nuovo messaggio" nella posta (misurati sugli screenshot) */
+#calSidebar { position: relative !important; }
+#calendar-panel, #calendar-list-pane, #sideButtonsBottom { position: static !important; }
+#primaryButtonSidePanel {
+  justify-content: flex-start !important;
+  padding-inline-start: 85px !important;
+}
+#sidePanelNewEvent, #sidePanelNewTask { min-width: 128px !important; width: 128px !important; max-width: 128px !important; justify-content: center !important; }
+#refreshCalendar {
+  position: absolute !important;
+  top: -1px !important;
+  inset-inline-start: 2px !important;
+  width: 32px !important;
+  height: 32px !important;
+  margin: 0 !important;
+  z-index: 5 !important;
+}
+
+
+/* ==========================================================================
+   NOTTURNO - aggiunte v3
+   ========================================================================== */
+
+/* --- Accento: per cambiarlo sostituire i quattro valori qui sotto ---------
+   Indaco (attuale): #7C8CFF  #A9B4FF  rgba(124,140,255,.14)  #2B3558
+   Lavanda:          #B39DFF  #CFC2FF  rgba(179,157,255,.14)  #3A3158
+   Salvia:           #7FC8A9  #A8DCC5  rgba(127,200,169,.14)  #24443A
+   Pesca:            #F2A97E  #F7C6A8  rgba(242,169,126,.14)  #4A3326 */
+:root {
+  --nm-accent:      #7C8CFF !important;
+  --nm-accent-soft: #A9B4FF !important;
+  --nm-accent-bg:   rgba(124, 140, 255, .14) !important;
+  --nm-sel-focus:   #2B3558 !important;
+  --nm-radius: 12px;
+  --nm-gap: 6px;
+  --nm-shadow: 0 0 0 1px rgba(255,255,255,.035), 0 6px 18px rgba(0,0,0,.38);
+}
+
+/* --- Font: Segoe UI Variable (Windows 11), numeri incolonnati ------------ */
+/* Solo :root e i contenitori principali: NON "*", che rompe le icone
+   dei pulsanti della finestra (usano il font di icone di Windows). */
+:root, body, #threadTree, #folderTree, #tabmail-tabs, #calendar-list,
+#calendarDisplayBox, #calSidebar, menupopup, panel, button:not(.titlebar-button), input {
+  font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif !important;
+}
+#threadTree .datecol-column, #threadTree .receivedcol-column,
+#threadTree .sizecol-column, .thread-card-last-row .date,
+#folderTree .unread-count, #folderTree .total-count,
+.calendar-time-bar-label, .minimonth-day, .minimonth-week {
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* --- Pannelli flottanti (posta) ------------------------------------------ */
+#paneLayout { background-color: var(--nm-frame) !important; }
+#folderPane, #threadPane, #messagePane {
+  border-radius: var(--nm-radius) !important;
+  overflow: hidden !important;
+  margin: var(--nm-gap) !important;
+  box-shadow: var(--nm-shadow) !important;
+}
+#folderPane { margin-inline-end: 2px !important; }
+#threadPane { margin-inline-start: 2px !important; }
+
+/* --- Pannelli flottanti (calendario e attivita') ------------------------- */
+#calendarTabPanel, #calendarContent, #todoTabPanel { background-color: var(--nm-frame) !important; }
+#calSidebar, #calendarDisplayBox {
+  border-radius: var(--nm-radius) !important;
+  overflow: hidden !important;
+  margin: var(--nm-gap) !important;
+  box-shadow: var(--nm-shadow) !important;
+}
+#calSidebar { background-color: var(--nm-bg-alt) !important; margin-inline-end: 2px !important; }
+#calendarDisplayBox { background-color: var(--nm-bg) !important; margin-inline-start: 2px !important; }
+
+/* --- Vista a schede dell'elenco messaggi --------------------------------- */
+#threadTree [is="tree-view-table-body"] > .card-layout {
+  border-bottom: 1px solid var(--nm-line) !important;
+}
+#threadTree [is="tree-view-table-body"] > .card-layout:not(.selected):hover {
+  background-color: var(--nm-hover) !important;
+}
+#threadTree [is="tree-view-table-body"] > .card-layout.selected {
+  background-color: var(--nm-sel) !important;
+  box-shadow: inset 3px 0 0 var(--nm-accent) !important;
+}
+#threadTree:focus-within [is="tree-view-table-body"] > .card-layout.selected {
+  background-color: var(--nm-sel-focus) !important;
+}
+#threadTree .card-layout .sender { font-weight: 600 !important; }
+#threadTree .card-layout:not([data-properties~="unread"]) .sender { font-weight: 500 !important; color: var(--nm-text-2) !important; }
+#threadTree .card-layout .thread-card-last-row,
+#threadTree .card-layout .date { color: var(--nm-muted) !important; }
+
+/* --- Dettagli: transizioni morbide, barre di scorrimento sottili ---------- */
+:root { scrollbar-width: thin; }
+#threadTree tr, #folderTree li > .container, #calendar-list > li,
+button, .button, .calendar-color-box, .spaces-toolbar-button {
+  transition: background-color .14s ease, color .14s ease, box-shadow .14s ease !important;
+}
+button.button-primary, .button.button-primary {
+  border-radius: 8px !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.35) !important;
+}
+menupopup, panel { --panel-border-radius: 10px !important; }
+
+/* Schede dei messaggi: angoli arrotondati, bordo appena visibile */
+#threadTree .card-layout .card-container {
+  border-radius: 10px !important;
+  border: 1px solid var(--nm-line) !important;
+  background-color: var(--nm-raised) !important;
+  margin-inline: 6px !important;
+}
+#threadTree .card-layout:hover .card-container { background-color: var(--nm-hover) !important; }
+#threadTree .card-layout.selected .card-container {
+  background-color: var(--nm-sel-focus) !important;
+  border-color: var(--nm-accent) !important;
+}
+#threadTree [is="tree-view-table-body"] > .card-layout,
+#threadTree [is="tree-view-table-body"] > .card-layout.selected {
+  border-bottom: none !important; box-shadow: none !important; background-color: transparent !important;
+}
