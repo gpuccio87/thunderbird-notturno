@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Notturno - userChrome.css (v8: riga sottile tra le mail)
+   Notturno - userChrome.css (v9: striscia colore etichetta)
    Completa il tema per le parti che un tema .xpi non tocca.
    Obiettivi: una sola tinta d'accento (indaco), meno colori "gratuiti",
    gerarchia fatta di luminosita' e peso e non di tinte, posta e calendario
@@ -875,4 +875,18 @@ menupopup, panel { --panel-border-radius: 10px !important; }
 #threadTree[rows="thread-card"] .card-layout:has(+ .card-layout[data-properties~="dummy"]) .card-container::after,
 #threadTree[rows="thread-card"] .card-layout:last-child .card-container::after {
   display: none !important;
+}
+
+/* --- Striscia del colore dell'etichetta sul bordo sinistro (v9) ---------
+   Thunderbird mette --tag-color sulle righe con un'etichetta colorata;
+   le righe senza etichetta non l'hanno, quindi la striscia resta trasparente. */
+#threadTree[rows="thread-card"] .card-layout:not([data-properties~="dummy"]) .card-container::before {
+  content: "" !important;
+  position: absolute !important;
+  inset-inline-start: 3px !important;
+  inset-block: 5px !important;
+  inline-size: 3px !important;
+  border-radius: 2px !important;
+  background-color: var(--tag-color, transparent) !important;
+  pointer-events: none !important;
 }
