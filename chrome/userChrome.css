@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Notturno - userChrome.css (v4: schede dell'elenco messaggi senza rumore)
+   Notturno - userChrome.css (v6: schede pulite, stella a sinistra, ritocchi finali)
    Completa il tema per le parti che un tema .xpi non tocca.
    Obiettivi: una sola tinta d'accento (indaco), meno colori "gratuiti",
    gerarchia fatta di luminosita' e peso e non di tinte, posta e calendario
@@ -171,7 +171,7 @@
   background-color: var(--nm-sel-focus) !important;
   color: #FFFFFF !important;
 }
-#threadTree tbody tr.selected * { color: #FFFFFF !important; }
+#threadTree tbody tr.selected td { color: #FFFFFF !important; }
 #threadTree tbody tr.selected { box-shadow: inset 3px 0 0 var(--nm-accent) !important; }
 /* via il bordo/contorno di fuoco attorno alla riga: basta il fondo */
 #threadTree tbody tr.selected, #threadTree tbody tr:focus-visible,
@@ -617,12 +617,6 @@ menupopup, panel { --panel-border-radius: 10px !important; }
 #threadTree[rows="thread-card"] .card-layout .tree-button-more:hover {
   opacity: 1 !important;
 }
-#threadTree[rows="thread-card"] .card-layout:not([data-properties~="flagged"]) .button-star {
-  opacity: 0 !important;
-}
-#threadTree[rows="thread-card"] .card-layout:not([data-properties~="flagged"]):hover .button-star {
-  opacity: .55 !important;
-}
 #threadTree[rows="thread-card"] .card-layout .attachment-icon {
   opacity: .5 !important;
 }
@@ -755,3 +749,43 @@ menupopup, panel { --panel-border-radius: 10px !important; }
   color: var(--nm-text-2) !important;
   font-weight: 400 !important;
 }
+
+/* ==========================================================================
+   Ritocchi suggeriti da Gemini (v6)
+   ========================================================================== */
+
+/* Scheda selezionata: sottile bordo d'accento invece del solo blocco di colore */
+#threadTree[rows="thread-card"] .card-layout.selected:not([data-properties~="dummy"]) .card-container {
+  box-shadow: inset 0 0 0 1px rgba(124, 140, 255, .30) !important;
+}
+#threadTree[rows="thread-card"]:focus-within .card-layout.selected:not([data-properties~="dummy"]) .card-container {
+  box-shadow: inset 0 0 0 1px rgba(124, 140, 255, .65) !important;
+}
+
+/* Barra degli spazi: barretta d'accento accanto allo spazio attivo */
+#spacesToolbar .spaces-toolbar-button {
+  position: relative !important;
+}
+#spacesToolbar .spaces-toolbar-button.current::before {
+  content: "" !important;
+  position: absolute !important;
+  inset-inline-start: -5px !important;
+  inset-block: 6px !important;
+  inline-size: 3px !important;
+  border-radius: 0 3px 3px 0 !important;
+  background-color: var(--nm-accent) !important;
+}
+
+/* Filtro veloce fuso con l'elenco */
+#quick-filter-bar {
+  background-color: var(--nm-bg) !important;
+  border-block-end: 1px solid var(--nm-line) !important;
+}
+#quick-filter-bar button {
+  border-radius: 6px !important;
+}
+#quick-filter-bar button[aria-pressed="true"] {
+  background-color: var(--nm-accent-bg) !important;
+  color: var(--nm-accent-soft) !important;
+}
+
