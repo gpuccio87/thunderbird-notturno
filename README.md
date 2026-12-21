@@ -37,6 +37,10 @@ To uninstall, remove the theme from *Add-ons and Themes* and delete `<profile>/c
 
 Tema scuro per Thunderbird 128+: grafite blu, un solo accento indaco, pannelli flottanti. Chiudi Thunderbird, tasto destro su `install.ps1` › *Esegui con PowerShell*, poi installa `Notturno.xpi` da *Componenti aggiuntivi e temi* › ingranaggio › *Installa componente aggiuntivo da file*. Facoltativo: *Visualizza › Elenco messaggi › Schede* e *Visualizza › Disposizione › Verticale*.
 
+## Support
+
+If Notturno makes your inbox nicer, you can buy me a coffee on [Ko-fi](https://ko-fi.com/gpuccio87).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
